@@ -5,23 +5,31 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-behavior: smooth;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   font-family: "Poppins", "Inter", sans-serif;
-  scroll-behavior: smooth;
   color-scheme: dark;
 }
 
 /* ========================================
-   SCROLL SECTIONS - 3D PERSPECTIVE
+   SCROLL SECTIONS - 3D PERSPECTIVE (DESKTOP ONLY)
    ======================================== */
 
 .scroll-section {
-  perspective: 1000px;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .scroll-section {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+  }
 }
 
 /* ========================================
@@ -1039,3 +1047,64 @@
   background: rgba(145, 94, 255, 0.3);
   color: #fff;
 }
+
+/* ========================================
+   HARDWARE ACCELERATION & LOW-TIER / MOBILE PERF
+   ======================================== */
+
+@media (max-width: 768px) {
+  /* Remove expensive multi-pass backdrop blur filters on mobile */
+  .tech-icon-inner,
+  .hero-badge,
+  .workspace-canvas-frame,
+  .workspace-stat-inner,
+  .project-slot-inner,
+  .hero-pill {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .tech-icon-inner {
+    background: rgba(21, 16, 48, 0.94) !important;
+  }
+
+  .workspace-stat-inner {
+    background: rgba(21, 16, 48, 0.88) !important;
+  }
+
+  .workspace-canvas-frame {
+    background: rgba(10, 8, 30, 0.85) !important;
+  }
+
+  .project-slot-inner {
+    background: rgba(21, 16, 48, 0.85) !important;
+  }
+
+  /* Simplify hero background animations on mobile */
+  .hero-grid-bg {
+    animation: none !important;
+    transform: perspective(500px) rotateX(2deg) translateY(0);
+  }
+
+  .hero-orbit-2,
+  .hero-orbit-3 {
+    display: none !important;
+  }
+
+  .hero-orbit-1 {
+    animation-duration: 40s !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

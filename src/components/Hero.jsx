@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 
 import { styles } from "../styles";
 import { tahaHero } from "../assets";
+import { isMobileDevice, isLowTierDevice } from "../utils/device";
 
 const Hero = () => {
   const heroRef = useRef(null);
@@ -15,16 +16,21 @@ const Hero = () => {
   const glowRef = useRef(null);
 
   useEffect(() => {
+    const isMobile = isMobileDevice();
+    const isLowTier = isLowTierDevice();
+
     const ctx = gsap.context(() => {
-      // Create particle elements
+      // Create optimized particle count based on device capability
       if (particlesRef.current) {
-        for (let i = 0; i < 50; i++) {
+        particlesRef.current.innerHTML = "";
+        const particleCount = isMobile || isLowTier ? 12 : 30;
+        for (let i = 0; i < particleCount; i++) {
           const particle = document.createElement("div");
           particle.className = "hero-particle";
           particle.style.left = `${Math.random() * 100}%`;
           particle.style.top = `${Math.random() * 100}%`;
-          particle.style.animationDelay = `${Math.random() * 6}s`;
-          particle.style.animationDuration = `${3 + Math.random() * 4}s`;
+          particle.style.animationDelay = `${Math.random() * 5}s`;
+          particle.style.animationDuration = `${3.5 + Math.random() * 3}s`;
           particlesRef.current.appendChild(particle);
         }
       }
@@ -32,21 +38,21 @@ const Hero = () => {
       // Main timeline
       const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
-      // Image reveal animation
+      // Image reveal animation - omit expensive blur filter on low-end devices
       tl.fromTo(
         imageRef.current,
         {
-          scale: 1.3,
+          scale: isLowTier ? 1.1 : 1.2,
           opacity: 0,
-          filter: "blur(20px) brightness(0.3)",
-          y: 60,
+          filter: isLowTier ? "none" : "blur(12px) brightness(0.5)",
+          y: 40,
         },
         {
           scale: 1,
           opacity: 1,
-          filter: "blur(0px) brightness(1)",
+          filter: isLowTier ? "none" : "blur(0px) brightness(1)",
           y: 0,
-          duration: 1.8,
+          duration: isLowTier ? 1.2 : 1.6,
           ease: "power3.out",
         }
       );
@@ -54,62 +60,69 @@ const Hero = () => {
       // Glow pulse effect behind image
       tl.fromTo(
         glowRef.current,
-        { opacity: 0, scale: 0.5 },
-        { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" },
-        "-=1.2"
+        { opacity: 0, scale: 0.6 },
+        { opacity: 0.8, scale: 1, duration: 1, ease: "power2.out" },
+        "-=1"
       );
 
       // Text reveal
       tl.fromTo(
         textRef.current,
-        { opacity: 0, y: 80, clipPath: "inset(100% 0 0 0)" },
+        { opacity: 0, y: 50, clipPath: "inset(100% 0 0 0)" },
         {
           opacity: 1,
           y: 0,
           clipPath: "inset(0% 0 0 0)",
-          duration: 1.2,
+          duration: 1,
           ease: "power3.out",
         },
-        "-=1"
+        "-=0.8"
       );
 
       // Subtitle reveal
       tl.fromTo(
         subtitleRef.current,
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 1, ease: "power3.out" },
-        "-=0.6"
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" },
+        "-=0.5"
       );
 
       // Badge animation
       tl.fromTo(
         badgeRef.current,
-        { opacity: 0, scale: 0.8, y: 20 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "back.out(1.7)" },
-        "-=0.4"
+        { opacity: 0, scale: 0.85, y: 15 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "back.out(1.5)" },
+        "-=0.3"
       );
 
       // Continuous floating animation on image
       gsap.to(imageRef.current, {
-        y: -15,
+        y: -10,
         duration: 3,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
       });
 
-      // Continuous glow pulse
-      gsap.to(glowRef.current, {
-        scale: 1.1,
-        opacity: 0.6,
-        duration: 2.5,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
+      // Continuous glow pulse - gentle scale
+      if (!isLowTier) {
+        gsap.to(glowRef.current, {
+          scale: 1.08,
+          opacity: 0.5,
+          duration: 3,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+      }
     }, heroRef);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      if (particlesRef.current) {
+        particlesRef.current.innerHTML = "";
+      }
+    };
   }, []);
 
   return (

@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { styles } from "../styles";
 import { services } from "../constants";
 import { SectionWrapper } from "../hoc";
+import { isMobileDevice, isLowTierDevice } from "../utils/device";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,7 +21,7 @@ const useGsap = (elementRef, animation, delay = 0) => {
           delay,
           scrollTrigger: {
             trigger: elementRef.current,
-            start: "top 85%",
+            start: "top 88%",
             toggleActions: "play none none reverse",
           },
         }
@@ -31,18 +32,44 @@ const useGsap = (elementRef, animation, delay = 0) => {
 
 const ServiceCard = ({ index, title, icon }) => {
   const cardRef = useRef(null);
-  useGsap(cardRef, {
-    from: { opacity: 0, y: 100, scale: 0.8, rotateY: 45 },
-    to: { opacity: 1, y: 0, scale: 1, rotateY: 0, duration: 1, ease: "power3.out" },
-  }, index * 0.2);
+  const isMobile = isMobileDevice();
+  const isLowTier = isLowTierDevice();
+
+  useGsap(
+    cardRef,
+    {
+      from: {
+        opacity: 0,
+        y: isLowTier ? 40 : 60,
+        scale: 0.9,
+        rotateY: isLowTier ? 0 : 25,
+      },
+      to: {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        rotateY: 0,
+        duration: isLowTier ? 0.7 : 0.9,
+        ease: "power3.out",
+      },
+    },
+    isLowTier ? 0 : index * 0.15
+  );
+
+  const tiltOptions = {
+    max: isMobile ? 0 : 15, // Disable 3D tilt calculation on touch/mobile
+    scale: isMobile ? 1 : 1.02,
+    speed: 400,
+    reset: true,
+  };
 
   return (
-    <Tilt className="w-full sm:w-[250px] max-w-[320px]">
+    <Tilt options={tiltOptions} className="w-full sm:w-[250px] max-w-[320px]">
       <div ref={cardRef} className="w-full green-pink-gradient p-[1px] rounded-[20px] shadow-card service-card-3d">
-        <div className="bg-[#151030]/65 backdrop-blur-md border border-white/10 rounded-[20px] py-5 px-6 sm:px-8 min-h-[240px] sm:min-h-[280px] flex justify-evenly items-center flex-col relative overflow-hidden">
+        <div className="bg-[#151030]/80 backdrop-blur-sm border border-white/10 rounded-[20px] py-5 px-6 sm:px-8 min-h-[240px] sm:min-h-[280px] flex justify-evenly items-center flex-col relative overflow-hidden">
           {/* Animated background mesh */}
           <div className="service-card-mesh" />
-          <img src={icon} alt="web-development" className="w-14 h-14 sm:w-16 sm:h-16 object-contain relative z-10" />
+          <img src={icon} alt={title} className="w-14 h-14 sm:w-16 sm:h-16 object-contain relative z-10" />
           <h3 className="text-white text-[18px] sm:text-[20px] font-bold text-center relative z-10 leading-snug">{title}</h3>
         </div>
       </div>
@@ -57,27 +84,37 @@ const About = () => {
 
   // Heading Animation
   useGsap(headingRef, {
-    from: { opacity: 0, x: -50 },
-    to: { opacity: 1, x: 0, duration: 1, ease: "power2.out" },
+    from: { opacity: 0, x: -30 },
+    to: { opacity: 1, x: 0, duration: 0.8, ease: "power2.out" },
   });
 
   // Paragraph Animation
-  useGsap(paragraphRef, {
-    from: { opacity: 0, y: 50 },
-    to: { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" },
-  }, 0.3);
+  useGsap(
+    paragraphRef,
+    {
+      from: { opacity: 0, y: 30 },
+      to: { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" },
+    },
+    0.2
+  );
 
   useEffect(() => {
-    // 3D parallax effect on scroll
-    gsap.to(sectionRef.current, {
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top bottom",
-        end: "bottom top",
-        scrub: 1,
-      },
-      backgroundPositionY: "40%",
-    });
+    // 3D parallax effect on scroll - desktop only to prevent continuous scroll repaints on mobile
+    if (!isMobileDevice() && !isLowTierDevice()) {
+      const anim = gsap.to(sectionRef.current, {
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1,
+        },
+        backgroundPositionY: "40%",
+      });
+
+      return () => {
+        if (anim.scrollTrigger) anim.scrollTrigger.kill();
+      };
+    }
   }, []);
 
   return (
