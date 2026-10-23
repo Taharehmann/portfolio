@@ -29,7 +29,8 @@ import {
   firstTestimonial,
   secondTestimonial,
   thirdTestimonial,
-
+  nevxora,
+  vadr,
 } from '../assets'
 
 
@@ -212,7 +213,60 @@ const testimonials = [
 ];
 
 const projects = [
-  // Projects will be added later - placeholder entries
+  {
+    name: "Nevxora",
+    tagline: "Digital Architects",
+    headline: "Building the Future with Innovative Software Solutions",
+    description:
+      "Transform your digital presence with cutting-edge development services. From web applications to AI solutions, we architect tomorrow's technology today.",
+    tags: [
+      {
+        name: "react",
+        color: "blue-text-gradient",
+      },
+      {
+        name: "fullstack",
+        color: "green-text-gradient",
+      },
+      {
+        name: "tailwind",
+        color: "pink-text-gradient",
+      },
+      {
+        name: "nodejs",
+        color: "orange-text-gradient",
+      },
+    ],
+    image: nevxora,
+    source_code_link: "https://github.com/Taharehmann",
+  },
+  {
+    name: "VADR",
+    tagline: "AI Healthcare",
+    headline: "Visual Assessment of Diabetic Retinopathy",
+    description:
+      "An AI-powered clinical workstation that analyzes fundus eye scans to detect diabetic retinopathy stages, track disease progression, and streamline physician verification.",
+    tags: [
+      {
+        name: "ai/ml",
+        color: "blue-text-gradient",
+      },
+      {
+        name: "healthcare",
+        color: "green-text-gradient",
+      },
+      {
+        name: "python",
+        color: "pink-text-gradient",
+      },
+      {
+        name: "react",
+        color: "orange-text-gradient",
+      },
+    ],
+    image: vadr,
+    source_code_link: "https://github.com/Taharehmann",
+  },
 ];
 
 export { services, technologies, experiences, testimonials, projects };

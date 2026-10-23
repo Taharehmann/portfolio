@@ -30,6 +30,8 @@ import firstTestimonial from './Tars Ken.webp';
 import secondTestimonial from './image.webp';
 import thirdTestimonial from './third testimonial.webp';
 import tahaHero from './taha-hero.jpg';
+import nevxora from './nevxora.png';
+import vadr from './vadr.png';
 
 export {
   logo,
@@ -64,4 +66,6 @@ export {
   tailwind,
   threejs,
   tahaHero,
+  nevxora,
+  vadr,
 };
